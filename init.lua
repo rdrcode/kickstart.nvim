@@ -733,7 +733,10 @@ do
   --  See `:help lsp-config` for information about keys and how to configure
   ---@type table<string, vim.lsp.Config>
   local servers = {
-    -- clangd = {},
+    -- clangd: NOT here. It comes from the Xcode CLT and is configured in
+    --   lua/custom/plugins/c.lua, so Mason never installs a second one.
+    -- rust_analyzer: NOT here, ever. rustaceanvim owns it (lua/custom/plugins/rust.lua).
+    perlnavigator = {}, -- Perl (Mason, needs node); uses the first `perl` in PATH (Homebrew)
     -- gopls = {},
     -- pyright = {},
     -- tsc = {},
@@ -791,6 +794,8 @@ do
 
   -- Translates between nvim-lspconfig server names and mason.nvim package names (e.g. lua_ls <-> lua-language-server)
   require('mason-lspconfig').setup {
+    -- Keep this false: with true, any Mason-installed server would auto-start,
+    -- e.g. a second rust-analyzer next to rustaceanvim's.
     automatic_enable = false, -- Change this to true if you want to automatically enable servers that are installed manually (e.g. via :Mason / :MasonInstall)
   }
 
@@ -948,7 +953,7 @@ do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
   -- Ensure basic parsers are installed
-  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+  local parsers = { 'bash', 'c', 'cpp', 'diff', 'html', 'lua', 'luadoc', 'make', 'markdown', 'markdown_inline', 'perl', 'query', 'rust', 'toml', 'vim', 'vimdoc' }
   require('nvim-treesitter').install(parsers)
 
   ---@param buf integer
@@ -1023,7 +1028,7 @@ do
   -- NOTE: You can add your own plugins, configuration, etc. in `lua/custom/plugins/*.lua`.
   --
   -- For independent modules, uncomment the convenience loader:
-  -- require 'custom.plugins'
+  require 'custom.plugins'
   --
   -- `custom.plugins` automatically loads files from that directory, but their
   -- order is unspecified. If plugins depend on each other, keep them in the same

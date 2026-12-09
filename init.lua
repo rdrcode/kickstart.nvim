@@ -834,9 +834,11 @@ do
       local enabled_filetypes = {
         -- lua = true,
         -- python = true,
+        rust = true,
       }
       if enabled_filetypes[vim.bo[bufnr].filetype] then
-        return { timeout_ms = 500 }
+        -- 1 s: rustfmt on a large file can exceed the default 500 ms.
+        return { timeout_ms = 1000 }
       else
         return nil
       end
@@ -846,7 +848,11 @@ do
     },
     -- You can also specify external formatters in here.
     formatters_by_ft = {
-      -- rust = { 'rustfmt' },
+      -- rustfmt directly (not rust-analyzer's LSP formatting): works before
+      -- rust-analyzer has finished loading the workspace. Conform reads the
+      -- edition from Cargo.toml (also `edition.workspace = true`) and runs in
+      -- the dir of the nearest rustfmt.toml, so project config is honoured.
+      rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
       -- python = { "isort", "black" },
       --
